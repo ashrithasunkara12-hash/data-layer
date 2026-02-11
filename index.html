@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - E-Commerce Store</title>
+    
+    <!-- Google Analytics Data Layer -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        
+        // Page view event
+        dataLayer.push({
+            'event': 'page_view',
+            'page_title': 'Shop Page',
+            'page_location': window.location.href
+        });
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #3498db;
+        }
+
+        .cart-badge {
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background-color: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .product-category {
+            color: #95a5a6;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .product-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .add-to-cart-btn:active {
+            transform: scale(0.98);
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background-color: #27ae60;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .data-layer-info {
+            background: white;
+            padding: 1rem;
+            margin-top: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .data-layer-info h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .data-layer-info pre {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🛒 E-Shop</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Shop</a></li>
+                <li><a href="cart.html">Cart <span class="cart-badge" id="cartCount">0</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Our Products</h1>
+        <div class="products-grid" id="productsGrid"></div>
+
+        <!-- Data Layer Tracking Info -->
+        <div class="data-layer-info">
+            <h3>📊 Data Layer Events (for testing)</h3>
+            <pre id="dataLayerLog">Data layer events will appear here...</pre>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Product added to cart!
+    </div>
+
+    <script>
+        // Product data
+        const products = [
+            {
+                id: "PROD001",
+                name: "Wireless Headphones",
+                description: "High-quality wireless headphones with noise cancellation",
+                price: 79.99,
+                category: "Electronics",
+                brand: "AudioMax",
+                emoji: "🎧"
+            },
+            {
+                id: "PROD002",
+                name: "Smart Watch",
+                description: "Feature-rich smartwatch with fitness tracking",
+                price: 199.99,
+                category: "Electronics",
+                brand: "TechWear",
+                emoji: "⌚"
+            },
+            {
+                id: "PROD003",
+                name: "Laptop Stand",
+                description: "Ergonomic aluminum laptop stand",
+                price: 49.99,
+                category: "Accessories",
+                brand: "DeskPro",
+                emoji: "💻"
+            },
+            {
+                id: "PROD004",
+                name: "Wireless Mouse",
+                description: "Precision wireless mouse with ergonomic design",
+                price: 29.99,
+                category: "Accessories",
+                brand: "ClickTech",
+                emoji: "🖱️"
+            },
+            {
+                id: "PROD005",
+                name: "USB-C Hub",
+                description: "7-in-1 USB-C hub with multiple ports",
+                price: 39.99,
+                category: "Accessories",
+                brand: "ConnectHub",
+                emoji: "🔌"
+            },
+            {
+                id: "PROD006",
+                name: "Portable Speaker",
+                description: "Bluetooth speaker with powerful sound",
+                price: 59.99,
+                category: "Electronics",
+                brand: "SoundWave",
+                emoji: "🔊"
+            },
+            {
+                id: "PROD007",
+                name: "Phone Case",
+                description: "Durable protective case for smartphones",
+                price: 19.99,
+                category: "Accessories",
+                brand: "ShieldCase",
+                emoji: "📱"
+            },
+            {
+                id: "PROD008",
+                name: "Power Bank",
+                description: "20000mAh portable power bank",
+                price: 34.99,
+                category: "Electronics",
+                brand: "PowerPlus",
+                emoji: "🔋"
+            }
+        ];
+
+        // Initialize cart from localStorage
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        // Function to log data layer events
+        function logDataLayerEvent(event) {
+            const logElement = document.getElementById('dataLayerLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const eventLog = `[${timestamp}] ${JSON.stringify(event, null, 2)}\n\n`;
+            logElement.textContent = eventLog + logElement.textContent;
+        }
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-category">${product.category}</div>
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-price">$${product.price.toFixed(2)}</div>
+                        <button class="add-to-cart-btn" onclick="addToCart('${product.id}')">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add to cart function with data layer tracking
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            // Push add_to_cart event to data layer
+            const addToCartEvent = {
+                event: 'add_to_cart',
+                ecommerce: {
+                    currency: 'USD',
+                    value: product.price,
+                    items: [{
+                        item_id: product.id,
+                        item_name: product.name,
+                        item_category: product.category,
+                        item_brand: product.brand,
+                        price: product.price,
+                        quantity: 1
+                    }]
+                }
+            };
+
+            window.dataLayer.push(addToCartEvent);
+            logDataLayerEvent(addToCartEvent);
+
+            updateCartCount();
+            showNotification();
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+
+        // Show notification
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Push view_item_list event to data layer
+        const viewItemListEvent = {
+            event: 'view_item_list',
+            ecommerce: {
+                currency: 'USD',
+                items: products.map((product, index) => ({
+                    item_id: product.id,
+                    item_name: product.name,
+                    item_category: product.category,
+                    item_brand: product.brand,
+                    price: product.price,
+                    index: index
+                }))
+            }
+        };
+        window.dataLayer.push(viewItemListEvent);
+        logDataLayerEvent(viewItemListEvent);
+
+        // Initialize
+        renderProducts();
+        updateCartCount();
+    </script>
+</body>
+</html>
